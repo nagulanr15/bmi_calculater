@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="VitalMetric BMI Calculator — Metric & US units, BMI Prime, Ponderal Index, WHO table, and personalized diet guidance." />
+  <title>VitalMetric — BMI Calculator Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234f46e5' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 12h-4l-3 9L9 3l-3 9H2'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/styles.css?v=2.3" />
+  <script defer src="js/bmi.js?v=2.3"></script>
+  <script defer src="js/app.js?v=2.3"></script>
+</head>
+<body>
+  <div class="bg-orb bg-orb--one" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb--two" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <header class="top-bar glass-card">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">VitalMetric <span class="brand-badge">BMI</span></h1>
+          <p class="brand-subtitle">Body Mass Index, BMI Prime, Ponderal Index &amp; Diet Planner</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button
+          type="button"
+          id="print-btn"
+          class="theme-toggle"
+          title="Print BMI summary"
+        >
+          <span class="theme-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 6 2 18 2 18 9" />
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+              <rect x="6" y="14" width="12" height="8" />
+            </svg>
+          </span>
+          <span class="theme-label">Print</span>
+        </button>
+
+        <button
+          type="button"
+          id="theme-toggle"
+          class="theme-toggle"
+          aria-label="Switch to dark mode"
+          title="Toggle light/dark theme"
+        >
+          <span class="theme-icon theme-icon--sun" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+          </span>
+          <span class="theme-icon theme-icon--moon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          </span>
+          <span id="theme-label" class="theme-label">Dark Mode</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="dashboard-grid">
+      <!-- Left Column: Input Form & Quick Reference -->
+      <section class="column column--inputs">
+        <article class="glass-card card">
+          <div class="card-header">
+            <span class="section-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="2" width="16" height="20" rx="2" />
+                <line x1="8" y1="6" x2="16" y2="6" />
+                <line x1="8" y1="10" x2="10" y2="10" />
+                <line x1="14" y1="10" x2="16" y2="10" />
+                <line x1="8" y1="14" x2="10" y2="14" />
+                <line x1="14" y1="14" x2="16" y2="14" />
+                <line x1="8" y1="18" x2="16" y2="18" />
+              </svg>
+            </span>
+            <div>
+              <h2 class="card-title">BMI Calculator</h2>
+              <p class="card-desc">Switch seamlessly between Metric and US units</p>
+            </div>
+          </div>
+
+          <!-- Unit Tabs -->
+          <div class="unit-tabs" role="tablist" aria-label="Measurement unit system">
+            <button type="button" class="unit-tab is-active" id="tab-metric" data-unit="metric" role="tab" aria-selected="true">
+              Metric Units (kg / cm)
+            </button>
+            <button type="button" class="unit-tab" id="tab-us" data-unit="us" role="tab" aria-selected="false">
+              US Units (lbs / ft·in)
+            </button>
+          </div>
+
+          <form id="bmi-form" class="bmi-form" novalidate>
+            <!-- Optional Age & Gender Row -->
+            <div class="meta-row">
+              <div class="field-group" id="age-group">
+                <label for="age-input" class="field-label">
+                  <span>Age</span>
+                  <span class="unit-pill">2 – 120</span>
+                </label>
+                <div class="input-wrapper">
+                  <span class="input-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="7" r="4" />
+                      <path d="M5.5 21a6.5 6.5 0 0 1 13 0" />
+                    </svg>
+                  </span>
+                  <input
+                    type="number"
+                    id="age-input"
+                    name="age"
+                    class="field-input field-input--compact"
+                    placeholder="25"
+                    value="25"
+                    min="2"
+                    max="120"
+                    inputmode="numeric"
+                    aria-describedby="age-error"
+                  />
+                  <span class="input-suffix">yrs</span>
+                </div>
+                <p id="age-error" class="error-text" role="alert" aria-live="polite"></p>
+              </div>
+
+              <div class="field-group">
+                <span class="field-label">Gender</span>
+                <div class="gender-pills" role="radiogroup" aria-label="Gender">
+                  <button type="button" class="gender-pill is-active" data-gender="male" aria-pressed="true">Male</button>
+                  <button type="button" class="gender-pill" data-gender="female" aria-pressed="false">Female</button>
+                </div>
+                <p class="error-text" aria-hidden="true"></p>
+              </div>
+            </div>
+
+            <!-- Metric Fields -->
+            <div id="metric-fields" class="unit-fields">
+              <div class="field-group" id="weight-group">
+                <label for="weight-input" class="field-label">
+                  <span>Weight</span>
+                  <span class="unit-pill">kg</span>
+                </label>
+                <div class="input-wrapper">
+                  <span class="input-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M6 7h12l2 13H4L6 7z" />
+                      <path d="M9 7a3 3 0 0 1 6 0" />
+                    </svg>
+                  </span>
+                  <input
+                    type="number"
+                    id="weight-input"
+                    name="weight"
+                    class="field-input"
+                    placeholder="e.g. 68"
+                    step="any"
+                    min="1"
+                    max="500"
+                    inputmode="decimal"
+                    aria-describedby="weight-error"
+                  />
+                  <span class="input-suffix">kg</span>
+                </div>
+                <p id="weight-error" class="error-text" role="alert" aria-live="polite"></p>
+              </div>
+
+              <div class="field-group" id="height-group">
+                <label for="height-input" class="field-label">
+                  <span>Height</span>
+                  <span class="unit-pill">cm</span>
+                </label>
+                <div class="input-wrapper">
+                  <span class="input-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 2v20M8 6h4M9 10h3M8 14h4M9 18h3" />
+                    </svg>
+                  </span>
+                  <input
+                    type="number"
+                    id="height-input"
+                    name="height"
+                    class="field-input"
+                    placeholder="e.g. 175"
+                    step="any"
+                    min="30"
+                    max="300"
+                    inputmode="decimal"
+                    aria-describedby="height-error"
+                  />
+                  <span class="input-suffix">cm</span>
+                </div>
+                <p id="height-error" class="error-text" role="alert" aria-live="polite"></p>
+              </div>
+            </div>
+
+            <!-- US Customary Fields -->
+            <div id="us-fields" class="unit-fields hidden">
+              <div class="field-group" id="weight-us-group">
+                <label for="weight-lbs-input" class="field-label">
+                  <span>Weight</span>
+                  <span class="unit-pill">pounds</span>
+                </label>
+                <div class="input-wrapper">
+                  <span class="input-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M6 7h12l2 13H4L6 7z" />
+                      <path d="M9 7a3 3 0 0 1 6 0" />
+                    </svg>
+                  </span>
+                  <input
+                    type="number"
+                    id="weight-lbs-input"
+                    class="field-input"
+                    placeholder="e.g. 160"
+                    step="any"
+                    min="2"
+                    max="1100"
+                    inputmode="decimal"
+                    aria-describedby="weight-us-error"
+                  />
+                  <span class="input-suffix">lbs</span>
+                </div>
+                <p id="weight-us-error" class="error-text" role="alert" aria-live="polite"></p>
+              </div>
+
+              <div class="field-group" id="height-us-group">
+                <label for="height-ft-input" class="field-label">
+                  <span>Height</span>
+                  <span class="unit-pill">feet &amp; inches</span>
+                </label>
+                <div class="us-height-grid">
+                  <div class="input-wrapper">
+                    <input
+                      type="number"
+                      id="height-ft-input"
+                      class="field-input field-input--plain"
+                      placeholder="5"
+                      step="1"
+                      min="1"
+                      max="9"
+                      inputmode="numeric"
+                      aria-label="Height in feet"
+                    />
+                    <span class="input-suffix">ft</span>
+                  </div>
+                  <div class="input-wrapper">
+                    <input
+                      type="number"
+                      id="height-in-input"
+                      class="field-input field-input--plain"
+                      placeholder="10"
+                      step="any"
+                      min="0"
+                      max="11.9"
+                      inputmode="decimal"
+                      aria-label="Height in inches"
+                    />
+                    <span class="input-suffix">in</span>
+                  </div>
+                </div>
+                <p id="height-us-error" class="error-text" role="alert" aria-live="polite"></p>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="calculate-btn" class="btn btn-primary">
+                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                </svg>
+                <span>Calculate BMI</span>
+              </button>
+              <button type="button" id="reset-btn" class="btn btn-secondary">
+                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                  <path d="M3 3v5h5" />
+                </svg>
+                <span>Reset</span>
+              </button>
+            </div>
+          </form>
+
+          <!-- Sample Calculation & Quick Presets -->
+          <div class="sample-panel">
+            <div class="sample-header">
+              <h3 class="sample-title">Sample Calculations</h3>
+              <button type="button" id="run-sample-btn" class="link-btn">Try Default Sample (68 kg, 175 cm)</button>
+            </div>
+            <p class="sample-formula">
+              Formula: <code>BMI = Weight (kg) / Height (m)²</code>
+            </p>
+            <div class="sample-chips" id="sample-chips" role="group" aria-label="Sample measurement presets">
+              <button type="button" class="chip-btn" data-weight="48" data-height="172" data-age="22" data-gender="female">48 kg · 172 cm</button>
+              <button type="button" class="chip-btn" data-weight="68" data-height="175" data-age="25" data-gender="male">68 kg · 175 cm</button>
+              <button type="button" class="chip-btn" data-weight="84" data-height="174" data-age="34" data-gender="male">84 kg · 174 cm</button>
+              <button type="button" class="chip-btn" data-weight="102" data-height="170" data-age="40" data-gender="female">102 kg · 170 cm</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Reference Card -->
+        <article class="glass-card card reference-card">
+          <h2 class="card-title card-title--sm">WHO BMI Classification</h2>
+          <ul class="category-list">
+            <li class="category-item" data-category="underweight">
+              <span class="dot dot--underweight"></span>
+              <span class="cat-name">Underweight</span>
+              <span class="cat-range">Below 18.5</span>
+            </li>
+            <li class="category-item" data-category="normal">
+              <span class="dot dot--normal"></span>
+              <span class="cat-name">Normal weight</span>
+              <span class="cat-range">18.5 – 24.9</span>
+            </li>
+            <li class="category-item" data-category="overweight">
+              <span class="dot dot--overweight"></span>
+              <span class="cat-name">Overweight</span>
+              <span class="cat-range">25.0 – 29.9</span>
+            </li>
+            <li class="category-item" data-category="obesity">
+              <span class="dot dot--obesity"></span>
+              <span class="cat-name">Obesity</span>
+              <span class="cat-range">30.0 &amp; above</span>
+            </li>
+          </ul>
+        </article>
+      </section>
+
+      <!-- Right Column: Result Visualization, Diet Plan & Session History -->
+      <section class="column column--results">
+        <article class="glass-card card result-card" id="result-card" aria-live="polite">
+          <div class="result-empty" id="result-empty">
+            <div class="empty-illustration" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 6v6l4 2" />
+              </svg>
+            </div>
+            <h2 class="empty-title">Ready to Calculate</h2>
+            <p class="empty-desc">
+              Enter your measurements (Metric or US Units) on the left, or click a sample preset to view your BMI score, BMI Prime, Ponderal Index, and a tailored diet plan.
+            </p>
+          </div>
+
+          <div class="result-content hidden" id="result-content">
+            <div class="result-top">
+              <div>
+                <span class="result-eyebrow">Your Body Mass Index</span>
+                <div class="bmi-readout">
+                  <span id="bmi-value" class="bmi-value">0.00</span>
+                  <span class="bmi-unit">kg/m²</span>
+                </div>
+                <p id="subclass-label" class="subclass-label">WHO Sub-class: Normal</p>
+              </div>
+              <div class="category-badge" id="category-badge">
+                <span class="badge-dot" aria-hidden="true"></span>
+                <span id="category-label">Normal weight</span>
+              </div>
+            </div>
+
+            <!-- Segmented BMI Range Visualization -->
+            <div class="scale-section" aria-label="BMI range visualization">
+              <div class="scale-track">
+                <div class="scale-segment seg--underweight" style="width: 28.33%" title="Underweight: below 18.5"></div>
+                <div class="scale-segment seg--normal" style="width: 21.67%" title="Normal weight: 18.5 to 24.9"></div>
+                <div class="scale-segment seg--overweight" style="width: 16.67%" title="Overweight: 25.0 to 29.9"></div>
+                <div class="scale-segment seg--obesity" style="width: 33.33%" title="Obesity: 30.0 and above"></div>
+                <div class="scale-marker" id="scale-marker" style="left: 0%">
+                  <span class="marker-pin"></span>
+                </div>
+              </div>
+              <div class="scale-ticks">
+                <span>10</span>
+                <span style="left: 28.33%">18.5</span>
+                <span style="left: 50%">25</span>
+                <span style="left: 66.67%">30</span>
+                <span>40+</span>
+              </div>
+            </div>
+
+            <!-- Extended Metrics Strip -->
+            <div class="metrics-strip metrics-strip--four">
+              <div class="metric-box">
+                <span class="metric-label">Healthy BMI</span>
+                <strong class="metric-val">18.5 – 25</strong>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">Healthy Weight</span>
+                <strong id="metric-healthy" class="metric-val">56.7 – 76.6 kg</strong>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">BMI Prime</span>
+                <strong id="metric-prime" class="metric-val">0.89</strong>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">Ponderal Index</span>
+                <strong id="metric-ponderal" class="metric-val">12.7 kg/m³</strong>
+              </div>
+            </div>
+
+            <div class="explanation-box" id="explanation-box">
+              <p id="result-explanation" class="explanation-text"></p>
+              <p id="age-context-note" class="age-context-note hidden"></p>
+            </div>
+
+            <!-- Condition-Based Diet & Lifestyle Plan -->
+            <div class="diet-card" id="diet-card" data-status="normal">
+              <div class="diet-header">
+                <span class="diet-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2a7 7 0 0 0-7 7c0 4 3 6 3 9h8c0-3 3-5 3-9a7 7 0 0 0-7-7z" />
+                    <path d="M9 21h6" />
+                  </svg>
+                </span>
+                <div>
+                  <span class="diet-eyebrow">Personalized Diet &amp; Lifestyle Guide</span>
+                  <h3 id="diet-title" class="diet-title">Balanced Maintenance Plan</h3>
+                </div>
+              </div>
+
+              <div class="diet-tabs" role="tablist" aria-label="Diet plan condition selector">
+                <button type="button" class="diet-tab" data-diet="underweight" role="tab" aria-selected="false">Underweight</button>
+                <button type="button" class="diet-tab is-active" data-diet="normal" role="tab" aria-selected="true">Normal</button>
+                <button type="button" class="diet-tab" data-diet="overweight" role="tab" aria-selected="false">Overweight</button>
+                <button type="button" class="diet-tab" data-diet="obesity" role="tab" aria-selected="false">Obesity</button>
+              </div>
+
+              <div class="diet-meta">
+                <p><strong>Calorie Strategy:</strong> <span id="diet-calorie"></span></p>
+                <p><strong>Macro Focus:</strong> <span id="diet-macros"></span></p>
+              </div>
+
+              <div class="diet-columns">
+                <div>
+                  <h4 class="diet-subhead">Daily Meal Structure</h4>
+                  <ul id="diet-meals" class="diet-list"></ul>
+                </div>
+                <div>
+                  <h4 class="diet-subhead">Key Habits to Follow</h4>
+                  <ul id="diet-habits" class="diet-list"></ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Session Calculation History -->
+        <article class="glass-card card history-card">
+          <div class="history-header">
+            <div class="card-header card-header--compact">
+              <span class="section-icon section-icon--sm" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 3v5h5" />
+                  <path d="M3.05 13A9 9 0 1 0 6 5.3L3 8" />
+                  <path d="M12 7v5l3 2" />
+                </svg>
+              </span>
+              <div>
+                <h2 class="card-title card-title--sm">Session History</h2>
+                <p class="card-desc" id="history-count">0 calculations this session</p>
+              </div>
+            </div>
+            <button type="button" id="clear-history-btn" class="btn-clear" disabled>
+              Clear History
+            </button>
+          </div>
+
+          <div id="history-empty" class="history-empty">
+            No calculations recorded yet in this session.
+          </div>
+          <ul id="history-list" class="history-list" aria-label="BMI calculation history"></ul>
+        </article>
+      </section>
+    </main>
+
+    <!-- Tabbed Reference Guide: WHO Table, Health Risks, Limitations, Formulas -->
+    <section class="glass-card card guide-card" aria-label="BMI Reference Guide">
+      <div class="guide-header">
+        <div>
+          <h2 class="card-title">Complete BMI Reference &amp; Health Guide</h2>
+          <p class="card-desc">WHO adult sub-classifications, CDC youth guidance, health risks, limitations, and formulas</p>
+        </div>
+        <div class="guide-tabs" role="tablist" aria-label="Reference guide sections">
+          <button type="button" class="guide-tab is-active" data-guide="who-table" role="tab" aria-selected="true">WHO &amp; Prime Table</button>
+          <button type="button" class="guide-tab" data-guide="risks" role="tab" aria-selected="false">Health Risks</button>
+          <button type="button" class="guide-tab" data-guide="limitations" role="tab" aria-selected="false">Limitations &amp; Youth</button>
+          <button type="button" class="guide-tab" data-guide="formulas" role="tab" aria-selected="false">Formulas</button>
+        </div>
+      </div>
+
+      <div class="guide-panel" id="panel-who-table">
+        <div class="table-wrap">
+          <table class="bmi-table">
+            <thead>
+              <tr>
+                <th>WHO Classification (Age 20+)</th>
+                <th>BMI Range (kg/m²)</th>
+                <th>BMI Prime</th>
+                <th>Main Category</th>
+              </tr>
+            </thead>
+            <tbody id="who-table-body">
+              <tr data-subclass="severe-thinness"><td>Severe Thinness</td><td>&lt; 16</td><td>&lt; 0.64</td><td>Underweight</td></tr>
+              <tr data-subclass="moderate-thinness"><td>Moderate Thinness</td><td>16 – 17</td><td>0.64 – 0.68</td><td>Underweight</td></tr>
+              <tr data-subclass="mild-thinness"><td>Mild Thinness</td><td>17 – 18.5</td><td>0.68 – 0.74</td><td>Underweight</td></tr>
+              <tr data-subclass="normal"><td>Normal</td><td>18.5 – 25</td><td>0.74 – 1.00</td><td>Normal weight</td></tr>
+              <tr data-subclass="overweight"><td>Overweight</td><td>25 – 30</td><td>1.00 – 1.20</td><td>Overweight</td></tr>
+              <tr data-subclass="obese-1"><td>Obese Class I</td><td>30 – 35</td><td>1.20 – 1.40</td><td>Obesity</td></tr>
+              <tr data-subclass="obese-2"><td>Obese Class II</td><td>35 – 40</td><td>1.40 – 1.60</td><td>Obesity</td></tr>
+              <tr data-subclass="obese-3"><td>Obese Class III</td><td>&gt; 40</td><td>&gt; 1.60</td><td>Obesity</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="guide-panel hidden" id="panel-risks">
+        <div class="guide-two-col">
+          <div class="info-box">
+            <h3>Risks Associated with Being Overweight (CDC)</h3>
+            <ul class="bullet-list">
+              <li>High blood pressure, higher LDL cholesterol, lower HDL, and elevated triglycerides</li>
+              <li>Type II diabetes, coronary heart disease, and stroke</li>
+              <li>Sleep apnea, breathing difficulties, and osteoarthritis (joint strain)</li>
+              <li>Gallbladder disease, certain cancers, body pains, and reduced quality of life</li>
+            </ul>
+          </div>
+          <div class="info-box">
+            <h3>Risks Associated with Being Underweight</h3>
+            <ul class="bullet-list">
+              <li>Malnutrition, vitamin deficiencies, and anemia</li>
+              <li>Osteoporosis and increased risk of bone fractures</li>
+              <li>Lowered immune function and potential surgical complications</li>
+              <li>Growth/development issues in youth and hormonal imbalances in women</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="guide-panel hidden" id="panel-limitations">
+        <div class="guide-two-col">
+          <div class="info-box">
+            <h3>Limitations of BMI</h3>
+            <p class="info-copy">
+              BMI estimates tissue mass using weight and height, so it does not directly measure body fat percentage or muscle distribution.
+            </p>
+            <ul class="bullet-list">
+              <li>Highly muscular athletes may register an overweight BMI despite low body fat.</li>
+              <li>Older adults often carry more body fat than younger adults at the same BMI.</li>
+              <li>Women generally have higher body fat than men at an equivalent BMI.</li>
+            </ul>
+          </div>
+          <div class="info-box">
+            <h3>Children &amp; Teens (Ages 2–20, CDC Percentiles)</h3>
+            <p class="info-copy">
+              For ages 2–20, the CDC evaluates BMI using age- and sex-specific growth percentiles rather than fixed adult cutoffs:
+            </p>
+            <ul class="bullet-list">
+              <li><strong>Underweight:</strong> &lt; 5th percentile</li>
+              <li><strong>Healthy weight:</strong> 5th – 85th percentile</li>
+              <li><strong>At risk of overweight:</strong> 85th – 95th percentile</li>
+              <li><strong>Overweight:</strong> &gt; 95th percentile</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="guide-panel hidden" id="panel-formulas">
+        <div class="formula-grid">
+          <div class="info-box">
+            <h3>Metric BMI (SI)</h3>
+            <p class="formula-code">BMI = Weight (kg) / Height (m)²</p>
+            <p class="info-copy">Example: 72.57 kg / (1.778 m)² = <strong>23.0</strong></p>
+          </div>
+          <div class="info-box">
+            <h3>US Customary BMI</h3>
+            <p class="formula-code">BMI = 703 × Weight (lbs) / Height (in)²</p>
+            <p class="info-copy">Example: 703 × 160 / 70² = <strong>23.0</strong></p>
+          </div>
+          <div class="info-box">
+            <h3>BMI Prime</h3>
+            <p class="formula-code">BMI Prime = BMI / 25</p>
+            <p class="info-copy">Dimensionless ratio to upper normal limit (0.74–1.00 = normal).</p>
+          </div>
+          <div class="info-box">
+            <h3>Ponderal Index (PI)</h3>
+            <p class="formula-code">PI = Weight (kg) / Height (m)³</p>
+            <p class="info-copy">Cubes height to stay more consistent for very tall or short individuals.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="app-footer glass-card">
+      <p class="footer-main">
+        <strong>VitalMetric BMI Calculator</strong> · College Mini Project · Metric &amp; US Units · WHO &amp; CDC Reference
+      </p>
+      <p class="footer-note">
+        Disclaimer: BMI and diet guidelines are for educational and screening purposes only and do not replace professional medical advice.
+      </p>
+    </footer>
+  </div>
+</body>
+</html>

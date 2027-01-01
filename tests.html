@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VitalMetric BMI — Unit Test Suite</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234f46e5' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 12h-4l-3 9L9 3l-3 9H2'/%3E%3C/svg%3E" />
+  <style>
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      max-width: 880px;
+      margin: 32px auto;
+      padding: 0 20px;
+      background: #0f172a;
+      color: #f8fafc;
+      line-height: 1.5;
+    }
+    h1 { font-size: 1.5rem; margin-bottom: 6px; }
+    .summary {
+      padding: 14px 18px;
+      border-radius: 12px;
+      margin: 16px 0 22px;
+      font-weight: 700;
+    }
+    .summary.pass { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid #059669; }
+    .summary.fail { background: rgba(239, 68, 68, 0.16); color: #f87171; border: 1px solid #dc2626; }
+    ul { list-style: none; padding: 0; display: grid; gap: 8px; }
+    li {
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #1e293b;
+      border-left: 4px solid #34d399;
+      font-size: 0.92rem;
+    }
+    li.fail { border-left-color: #f87171; }
+    .err { display: block; margin-top: 4px; color: #fca5a5; font-size: 0.84rem; }
+  </style>
+  <script src="../js/bmi.js"></script>
+</head>
+<body>
+  <h1>VitalMetric BMI Calculator — Unit Test Suite</h1>
+  <p>Automated tests verifying Metric &amp; US conversions, BMI Prime, Ponderal Index, WHO sub-classes, diet plans, and validation.</p>
+  <div id="summary" class="summary">Running tests...</div>
+  <ul id="results"></ul>
+
+  <script>
+    (function () {
+      var BMI = window.BMICalculator;
+      var resultsEl = document.getElementById('results');
+      var summaryEl = document.getElementById('summary');
+      var passed = 0;
+      var failed = 0;
+
+      function assert(condition, message) {
+        if (!condition) {
+          throw new Error(message || 'Assertion failed');
+        }
+      }
+
+      function assertEqual(actual, expected, label) {
+        if (actual !== expected) {
+          throw new Error((label ? label + ': ' : '') + 'Expected ' + JSON.stringify(expected) + ', got ' + JSON.stringify(actual));
+        }
+      }
+
+      function test(name, fn) {
+        var li = document.createElement('li');
+        try {
+          fn();
+          passed += 1;
+          li.textContent = 'PASS — ' + name;
+        } catch (err) {
+          failed += 1;
+          li.className = 'fail';
+          li.innerHTML = 'FAIL — ' + name + '<span class="err">' + err.message + '</span>';
+        }
+        resultsEl.appendChild(li);
+      }
+
+      // 1. Metric calculations
+      test('Calculates Normal weight BMI (68 kg, 175 cm -> 22.20)', function () {
+        var res = BMI.calculateBMI(68, 175);
+        assert(res.ok, 'Expected ok=true');
+        assertEqual(res.heightMeters, 1.75, 'heightMeters');
+        assertEqual(res.bmiFormatted, '22.20', 'bmiFormatted');
+        assertEqual(res.category.label, 'Normal weight', 'category');
+      });
+
+      test('Calculates Underweight BMI (48 kg, 172 cm -> 16.22)', function () {
+        var res = BMI.calculateBMI(48, 172);
+        assert(res.ok, 'Expected ok=true');
+        assertEqual(res.bmiFormatted, '16.22', 'bmiFormatted');
+        assertEqual(res.category.label, 'Underweight', 'category');
+        assertEqual(res.detailedClass.label, 'Moderate Thinness', 'detailedClass');
+      });
+
+      test('Calculates Overweight BMI (84 kg, 174 cm -> 27.74)', function () {
+        var res = BMI.calculateBMI(84, 174);
+        assert(res.ok, 'Expected ok=true');
+        assertEqual(res.bmiFormatted, '27.74', 'bmiFormatted');
+        assertEqual(res.category.label, 'Overweight', 'category');
+      });
+
+      test('Calculates Obesity BMI (102 kg, 170 cm -> 35.29, Obese Class II)', function () {
+        var res = BMI.calculateBMI(102, 170);
+        assert(res.ok, 'Expected ok=true');
+        assertEqual(res.bmiFormatted, '35.29', 'bmiFormatted');
+        assertEqual(res.category.label, 'Obesity', 'category');
+        assertEqual(res.detailedClass.label, 'Obese Class II', 'detailedClass');
+      });
+
+      // 2. US Units, BMI Prime & Ponderal Index
+      test('Calculates US Units (160 lbs, 5 ft 10 in -> BMI ~22.96, Prime 0.92, PI 12.9)', function () {
+        var res = BMI.calculateFullBMI({
+          unitSystem: 'us',
+          age: 25,
+          gender: 'male',
+          weightLbs: 160,
+          feet: 5,
+          inches: 10
+        });
+        assert(res.ok, 'Expected ok=true');
+        assertEqual(res.bmiPrimeFormatted, '0.92', 'bmiPrime');
+        assertEqual(res.ponderalIndexFormatted, '12.9', 'ponderalIndex');
+        assertEqual(res.category.label, 'Normal weight', 'category');
+      });
+
+      // 3. Boundary tests
+      test('Boundary 18.49 is Underweight and 18.50 is Normal weight', function () {
+        assertEqual(BMI.getBMICategory(18.49).label, 'Underweight');
+        assertEqual(BMI.getBMICategory(18.5).label, 'Normal weight');
+      });
+
+      test('Boundary 24.99 is Normal weight and 25.00 is Overweight', function () {
+        assertEqual(BMI.getBMICategory(24.99).label, 'Normal weight');
+        assertEqual(BMI.getBMICategory(25.0).label, 'Overweight');
+      });
+
+      test('Boundary 29.99 is Overweight and 30.00 is Obesity', function () {
+        assertEqual(BMI.getBMICategory(29.99).label, 'Overweight');
+        assertEqual(BMI.getBMICategory(30.0).label, 'Obesity');
+      });
+
+      // 4. Validation tests
+      test('Prevents division by zero when height is 0 cm', function () {
+        var res = BMI.calculateBMI(70, 0);
+        assert(!res.ok, 'Expected ok=false');
+        assert(res.errors.height.length > 0, 'Expected height error');
+      });
+
+      test('Rejects zero weight', function () {
+        var res = BMI.calculateBMI(0, 170);
+        assert(!res.ok, 'Expected ok=false');
+        assert(res.errors.weight.length > 0, 'Expected weight error');
+      });
+
+      test('Rejects negative weight and negative height', function () {
+        var res = BMI.calculateBMI(-65, -170);
+        assert(!res.ok, 'Expected ok=false');
+        assert(res.errors.weight.length > 0 && res.errors.height.length > 0, 'Expected both errors');
+      });
+
+      test('Rejects empty and non-numeric inputs', function () {
+        assert(!BMI.calculateBMI('', '').ok, 'Empty should fail');
+        assert(!BMI.calculateBMI('abc', 'xyz').ok, 'NaN should fail');
+      });
+
+      test('Rejects invalid age outside 2-120', function () {
+        var res = BMI.calculateFullBMI({
+          unitSystem: 'metric',
+          age: 150,
+          weightKg: 70,
+          heightCm: 175
+        });
+        assert(!res.ok, 'Expected age out of bounds to fail');
+        assert(res.errors.age.length > 0, 'Expected age error');
+      });
+
+      test('Rejects US inches >= 12', function () {
+        var res = BMI.calculateFullBMI({
+          unitSystem: 'us',
+          weightLbs: 160,
+          feet: 5,
+          inches: 13
+        });
+        assert(!res.ok, 'Expected inches >= 12 to fail');
+        assert(res.errors.height.length > 0, 'Expected US height error');
+      });
+
+      // 5. Scale, healthy range & diet plan
+      test('Clamps scale percentage between 0% and 100%', function () {
+        assertEqual(BMI.getScalePositionPercent(8), 0);
+        assertEqual(BMI.getScalePositionPercent(25), 50);
+        assertEqual(BMI.getScalePositionPercent(55), 100);
+      });
+
+      test('Calculates healthy weight range for 1.75 m (56.7 - 76.6 kg)', function () {
+        var range = BMI.getHealthyWeightRange(1.75);
+        assertEqual(range.minKg, 56.7, 'minKg');
+        assertEqual(range.maxKg, 76.6, 'maxKg');
+      });
+
+      test('Attaches condition-specific diet plan for every category', function () {
+        var categories = ['underweight', 'normal', 'overweight', 'obesity'];
+        for (var i = 0; i < categories.length; i += 1) {
+          var plan = BMI.DIET_PLANS[categories[i]];
+          assert(plan && plan.meals.length >= 3 && plan.habits.length >= 2, 'Diet plan missing for ' + categories[i]);
+        }
+      });
+
+      summaryEl.textContent = passed + ' passed, ' + failed + ' failed (' + (passed + failed) + ' total)';
+      summaryEl.className = 'summary ' + (failed === 0 ? 'pass' : 'fail');
+      window.__TEST_SUMMARY__ = { passed: passed, failed: failed, total: passed + failed };
+    })();
+  </script>
+</body>
+</html>
