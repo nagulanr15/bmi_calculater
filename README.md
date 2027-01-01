@@ -2,6 +2,12 @@
 
 A modern, responsive **Body Mass Index (BMI) Calculator** built with clean HTML5, CSS3 (glassmorphism & dark/light themes), and modular Vanilla JavaScript. Designed as a college mini project with zero external dependencies or paid APIs.
 
+## 🌐 Live Website
+
+**[Visit VitalMetric — BMI Calculator](https://bmi-calculator-ng.netlify.app/)**
+
+Try the live application and calculate your BMI directly in your browser!
+
 ## Features
 
 - **Metric BMI Calculation**: Accepts weight in kilograms (`kg`) and height in centimetres (`cm`), automatically converting centimetres to metres (`height_m = height_cm / 100`) before applying:
@@ -22,19 +28,19 @@ A modern, responsive **Body Mass Index (BMI) Calculator** built with clean HTML5
 
 ```text
 bmi-calculator/
-├── index.html                    # Main application layout
+├── index.html
 ├── css/
-│   └── styles.css                # Glassmorphism design, light/dark themes, animations, responsive rules
+│   └── styles.css
 ├── js/
-│   ├── bmi.js                    # Pure BMI calculation, conversion, categorization & validation logic
-│   └── app.js                    # DOM controller, animations, theme toggle & session history
+│   ├── bmi.js
+│   └── app.js
 ├── tests/
-│   └── tests.html                # Browser-based unit test suite
+│   └── tests.html
 ├── docs/
-│   ├── TESTING.md                # Test cases and verification report
-│   ├── SCREENSHOTS.md            # Guide for capturing application screenshots
-│   └── IMPLEMENTATION_SUMMARY.md # Architecture and implementation overview
-└── README.md                     # Project overview and setup guide
+│   ├── TESTING.md
+│   ├── SCREENSHOTS.md
+│   └── IMPLEMENTATION_SUMMARY.md
+└── README.md
 ```
 
 ## Installation & Execution
@@ -42,10 +48,12 @@ bmi-calculator/
 No build tools, package managers, or backend servers are required.
 
 ### Option 1: Open Directly in Browser
+
 1. Navigate to the `bmi-calculator/` folder.
 2. Double-click `index.html` to open it in any modern browser (Chrome, Edge, Firefox, Safari).
 
-### Option 2: Run with a Local HTTP Server (Recommended for Development)
+### Option 2: Run with a Local HTTP Server
+
 From the `bmi-calculator/` directory, run:
 
 ```powershell
@@ -57,3 +65,26 @@ Then open `http://localhost:8080` in your browser.
 ## Running Automated Unit Tests
 
 Open `tests/tests.html` in your browser (or visit `http://localhost:8080/tests/tests.html` when running the local server) to execute the 14 automated unit tests covering formula accuracy, boundary thresholds, and invalid input handling.
+
+## 📊 BMI Categories
+
+| BMI Range | Category |
+|---|---|
+| Below 18.5 | Underweight |
+| 18.5 – 24.9 | Normal weight |
+| 25.0 – 29.9 | Overweight |
+| 30.0 and above | Obesity |
+
+## 👨‍💻 Developer
+
+**Nagulan R**
+
+Student Developer | Web Development Enthusiast
+
+## 📄 License
+
+This project is available for educational and learning purposes.
+
+---
+
+⭐ If you find this project useful, consider giving the repository a star!
